@@ -85,6 +85,7 @@ ol.lb li button{min-height:32px;padding:0 10px;background:#ffffff26;color:#fff;f
 .board .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:center;background:var(--deep);color:#fff;border-radius:24px;padding:18px 22px;margin-bottom:16px}
 .board ol.lb{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .board ol.lb li{font-size:22px;padding:10px 14px;background:var(--deep);color:#fff}
+.qrw{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-around}#bQR{background:#fff;padding:12px;border-radius:18px;line-height:0}#bQR img,#bQR canvas{display:block;width:220px;height:220px}
 .link{direction:ltr;word-break:break-all;font-size:16px;background:#ffffff1a;border-radius:10px;padding:6px 10px}
 .warn{background:#ffe1d9;color:#8a2510;border-radius:14px;padding:10px 14px;font-weight:700;margin:10px 0}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}aside.mini ol.lb li:nth-child(n+4):not(.me){display:none}}
@@ -149,8 +150,8 @@ ol.lb li button{min-height:32px;padding:0 10px;background:#ffffff26;color:#fff;f
 
 <div class="board" id="boardView" hidden>
   <div class="top">
-    <div><p style="margin:0">رمز المسابقة</p><div class="big" id="bCode"></div></div>
-    <div><p style="margin:0 0 6px">يفتح الطلاب هذا الرابط، ويكتبون اسمهم الأول والرمز:</p><div class="link" id="bLink"></div>
+    <div class="qrw"><div><p style="margin:0">رمز المسابقة</p><div class="big" id="bCode"></div></div><div id="bQR" aria-label="رمز QR لرابط الطلاب"></div></div>
+    <div><p style="margin:0 0 6px">يمسح الطلاب رمز QR أو يفتحون هذا الرابط، ثم يكتبون اسمهم الأول:</p><div class="link" id="bLink"></div>
       <div class="row"><button class="pri" id="newRound">مسابقة جديدة</button><button class="sec" id="toGame">العب أنت أيضًا</button></div></div>
   </div>
   <div class="warn" id="bWarn" hidden></div>
@@ -159,12 +160,13 @@ ol.lb li button{min-height:32px;padding:0 10px;background:#ffffff26;color:#fff;f
 
 <footer><button id="toBoard">شاشة المعلم: لوحة الترتيب الكبيرة</button></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 {
 const FB={"apiKey":"AIzaSyC0juX2i59McTyTlbFGSdtIxuTKM7TP2uY","authDomain":"tajweed-50774.firebaseapp.com","databaseURL":"https://tajweed-50774-default-rtdb.europe-west1.firebasedatabase.app","projectId":"tajweed-50774","storageBucket":"tajweed-50774.firebasestorage.app","messagingSenderId":"125498090780","appId":"1:125498090780:web:7ef9b64db5f04fef6cc6d9"};
-const D={"V": {"92:5": {"s": "الليل", "a": 5, "w": ["فَأَمَّا", "مَنۡ", "أَعۡطَىٰ", "وَٱتَّقَىٰ"]}, "88:5": {"s": "الغاشية", "a": 5, "w": ["تُسۡقَىٰ", "مِنۡ", "عَيۡنٍ", "ءَانِيَةٖ"]}, "99:7": {"s": "الزلزلة", "a": 7, "w": ["فَمَن", "يَعۡمَلۡ", "مِثۡقَالَ", "ذَرَّةٍ", "خَيۡرٗا", "يَرَهُۥ"]}, "101:11": {"s": "القارعة", "a": 11, "w": ["نَارٌ", "حَامِيَةُۢ"]}, "96:9": {"s": "العلق", "a": 9, "w": ["أَرَءَيۡتَ", "ٱلَّذِي", "يَنۡهَىٰ"]}, "84:24": {"s": "الإنشقاق", "a": 24, "w": ["فَبَشِّرۡهُم", "بِعَذَابٍ", "أَلِيمٍ"]}, "112:4": {"s": "الإخلاص", "a": 4, "w": ["وَلَمۡ", "يَكُن", "لَّهُۥ", "كُفُوًا", "أَحَدُۢ"]}, "88:13": {"s": "الغاشية", "a": 13, "w": ["فِيهَا", "سُرُرٞ", "مَّرۡفُوعَةٞ"]}, "88:8": {"s": "الغاشية", "a": 8, "w": ["وُجُوهٞ", "يَوۡمَئِذٖ", "نَّاعِمَةٞ"]}, "88:14": {"s": "الغاشية", "a": 14, "w": ["وَأَكۡوَابٞ", "مَّوۡضُوعَةٞ"]}, "104:1": {"s": "الهمزة", "a": 1, "w": ["وَيۡلٞ", "لِّكُلِّ", "هُمَزَةٖ", "لُّمَزَةٍ"]}, "101:7": {"s": "القارعة", "a": 7, "w": ["فَهُوَ", "فِي", "عِيشَةٖ", "رَّاضِيَةٖ"]}, "96:15": {"s": "العلق", "a": 15, "w": ["كَلَّا", "لَئِن", "لَّمۡ", "يَنتَهِ", "لَنَسۡفَعَۢا", "بِٱلنَّاصِيَةِ"]}, "104:4": {"s": "الهمزة", "a": 4, "w": ["كَلَّاۖ", "لَيُنۢبَذَنَّ", "فِي", "ٱلۡحُطَمَةِ"]}, "98:4": {"s": "البينة", "a": 4, "w": ["وَمَا", "تَفَرَّقَ", "ٱلَّذِينَ", "أُوتُواْ", "ٱلۡكِتَٰبَ", "إِلَّا", "مِنۢ", "بَعۡدِ", "مَا", "جَآءَتۡهُمُ", "ٱلۡبَيِّنَةُ"]}, "113:2": {"s": "الفلق", "a": 2, "w": ["مِن", "شَرِّ", "مَا", "خَلَقَ"]}, "97:1": {"s": "القدر", "a": 1, "w": ["إِنَّآ", "أَنزَلۡنَٰهُ", "فِي", "لَيۡلَةِ", "ٱلۡقَدۡرِ"]}, "111:3": {"s": "المسد", "a": 3, "w": ["سَيَصۡلَىٰ", "نَارٗا", "ذَاتَ", "لَهَبٖ"]}, "101:6": {"s": "القارعة", "a": 6, "w": ["فَأَمَّا", "مَن", "ثَقُلَتۡ", "مَوَٰزِينُهُۥ"]}, "88:12": {"s": "الغاشية", "a": 12, "w": ["فِيهَا", "عَيۡنٞ", "جَارِيَةٞ"]}}, "E": [{"k": "92:5", "w": [1, 2], "r": "iz", "l": "ء"}, {"k": "88:5", "w": [1, 2], "r": "iz", "l": "ع"}, {"k": "99:7", "w": [3, 4], "r": "iz", "l": "خ"}, {"k": "101:11", "w": [0, 1], "r": "iz", "l": "ح"}, {"k": "96:9", "w": [2], "r": "iz", "l": "هـ"}, {"k": "84:24", "w": [1, 2], "r": "iz", "l": "ء"}, {"k": "112:4", "w": [3, 4], "r": "iz", "l": "ء"}, {"k": "88:5", "w": [2, 3], "r": "iz", "l": "ء"}, {"k": "99:7", "w": [0, 1], "r": "ig", "l": "ي"}, {"k": "88:13", "w": [1, 2], "r": "ig", "l": "م"}, {"k": "99:7", "w": [4, 5], "r": "ig", "l": "ي"}, {"k": "88:8", "w": [1, 2], "r": "ig", "l": "ن"}, {"k": "88:8", "w": [0, 1], "r": "ig", "l": "ي"}, {"k": "88:14", "w": [0, 1], "r": "ig", "l": "م"}, {"k": "104:1", "w": [0, 1], "r": "in", "l": "ل"}, {"k": "104:1", "w": [2, 3], "r": "in", "l": "ل"}, {"k": "101:7", "w": [2, 3], "r": "in", "l": "ر"}, {"k": "112:4", "w": [1, 2], "r": "in", "l": "ل"}, {"k": "96:15", "w": [1, 2], "r": "in", "l": "ل"}, {"k": "104:4", "w": [1], "r": "iq", "l": "ب"}, {"k": "98:4", "w": [6, 7], "r": "iq", "l": "ب"}, {"k": "96:15", "w": [4, 5], "r": "iq", "l": "ب"}, {"k": "113:2", "w": [0, 1], "r": "ik", "l": "ش"}, {"k": "97:1", "w": [1], "r": "ik", "l": "ز"}, {"k": "111:3", "w": [1, 2], "r": "ik", "l": "ذ"}, {"k": "101:6", "w": [1, 2], "r": "ik", "l": "ث"}, {"k": "88:12", "w": [1, 2], "r": "ik", "l": "ج"}, {"k": "96:15", "w": [3], "r": "ik", "l": "ت"}]};
+const D={"V": {"92:5": {"s": "الليل", "a": 5, "w": ["فَأَمَّا", "مَنۡ", "أَعۡطَىٰ", "وَٱتَّقَىٰ"]}, "88:5": {"s": "الغاشية", "a": 5, "w": ["تُسۡقَىٰ", "مِنۡ", "عَيۡنٍ", "ءَانِيَةٖ"]}, "99:7": {"s": "الزلزلة", "a": 7, "w": ["فَمَن", "يَعۡمَلۡ", "مِثۡقَالَ", "ذَرَّةٍ", "خَيۡرٗا", "يَرَهُۥ"]}, "101:11": {"s": "القارعة", "a": 11, "w": ["نَارٌ", "حَامِيَةُۢ"]}, "96:9": {"s": "العلق", "a": 9, "w": ["أَرَءَيۡتَ", "ٱلَّذِي", "يَنۡهَىٰ"]}, "84:24": {"s": "الإنشقاق", "a": 24, "w": ["فَبَشِّرۡهُم", "بِعَذَابٍ", "أَلِيمٍ"]}, "112:4": {"s": "الإخلاص", "a": 4, "w": ["وَلَمۡ", "يَكُن", "لَّهُۥ", "كُفُوًا", "أَحَدُۢ"]}, "88:13": {"s": "الغاشية", "a": 13, "w": ["فِيهَا", "سُرُرٞ", "مَّرۡفُوعَةٞ"]}, "88:8": {"s": "الغاشية", "a": 8, "w": ["وُجُوهٞ", "يَوۡمَئِذٖ", "نَّاعِمَةٞ"]}, "88:14": {"s": "الغاشية", "a": 14, "w": ["وَأَكۡوَابٞ", "مَّوۡضُوعَةٞ"]}, "104:1": {"s": "الهمزة", "a": 1, "w": ["وَيۡلٞ", "لِّكُلِّ", "هُمَزَةٖ", "لُّمَزَةٍ"]}, "101:7": {"s": "القارعة", "a": 7, "w": ["فَهُوَ", "فِي", "عِيشَةٖ", "رَّاضِيَةٖ"]}, "96:15": {"s": "العلق", "a": 15, "w": ["كَلَّا", "لَئِن", "لَّمۡ", "يَنتَهِ", "لَنَسۡفَعَۢا", "بِٱلنَّاصِيَةِ"]}, "104:4": {"s": "الهمزة", "a": 4, "w": ["كَلَّاۖ", "لَيُنۢبَذَنَّ", "فِي", "ٱلۡحُطَمَةِ"]}, "98:4": {"s": "البينة", "a": 4, "w": ["وَمَا", "تَفَرَّقَ", "ٱلَّذِينَ", "أُوتُواْ", "ٱلۡكِتَٰبَ", "إِلَّا", "مِنۢ", "بَعۡدِ", "مَا", "جَآءَتۡهُمُ", "ٱلۡبَيِّنَةُ"]}, "113:2": {"s": "الفلق", "a": 2, "w": ["مِن", "شَرِّ", "مَا", "خَلَقَ"]}, "97:1": {"s": "القدر", "a": 1, "w": ["إِنَّآ", "أَنزَلۡنَٰهُ", "فِي", "لَيۡلَةِ", "ٱلۡقَدۡرِ"]}, "111:3": {"s": "المسد", "a": 3, "w": ["سَيَصۡلَىٰ", "نَارٗا", "ذَاتَ", "لَهَبٖ"]}, "101:6": {"s": "القارعة", "a": 6, "w": ["فَأَمَّا", "مَن", "ثَقُلَتۡ", "مَوَٰزِينُهُۥ"]}, "88:12": {"s": "الغاشية", "a": 12, "w": ["فِيهَا", "عَيۡنٞ", "جَارِيَةٞ"]}}, "E": [{"k": "92:5", "w": [1, 2], "r": "iz", "l": "ء", "s": "n"}, {"k": "88:5", "w": [1, 2], "r": "iz", "l": "ع", "s": "n"}, {"k": "99:7", "w": [3, 4], "r": "iz", "l": "خ", "s": "t"}, {"k": "101:11", "w": [0, 1], "r": "iz", "l": "ح", "s": "t"}, {"k": "96:9", "w": [2], "r": "iz", "l": "هـ", "s": "n"}, {"k": "84:24", "w": [1, 2], "r": "iz", "l": "ء", "s": "t"}, {"k": "112:4", "w": [3, 4], "r": "iz", "l": "ء", "s": "t"}, {"k": "88:5", "w": [2, 3], "r": "iz", "l": "ء", "s": "t"}, {"k": "99:7", "w": [0, 1], "r": "ig", "l": "ي", "s": "n"}, {"k": "88:13", "w": [1, 2], "r": "ig", "l": "م", "s": "t"}, {"k": "99:7", "w": [4, 5], "r": "ig", "l": "ي", "s": "t"}, {"k": "88:8", "w": [1, 2], "r": "ig", "l": "ن", "s": "t"}, {"k": "88:8", "w": [0, 1], "r": "ig", "l": "ي", "s": "t"}, {"k": "88:14", "w": [0, 1], "r": "ig", "l": "م", "s": "t"}, {"k": "104:1", "w": [0, 1], "r": "in", "l": "ل", "s": "t"}, {"k": "104:1", "w": [2, 3], "r": "in", "l": "ل", "s": "t"}, {"k": "101:7", "w": [2, 3], "r": "in", "l": "ر", "s": "t"}, {"k": "112:4", "w": [1, 2], "r": "in", "l": "ل", "s": "n"}, {"k": "96:15", "w": [1, 2], "r": "in", "l": "ل", "s": "n"}, {"k": "104:4", "w": [1], "r": "iq", "l": "ب", "s": "n"}, {"k": "98:4", "w": [6, 7], "r": "iq", "l": "ب", "s": "n"}, {"k": "96:15", "w": [4, 5], "r": "iq", "l": "ب", "s": "t"}, {"k": "113:2", "w": [0, 1], "r": "ik", "l": "ش", "s": "n"}, {"k": "97:1", "w": [1], "r": "ik", "l": "ز", "s": "n"}, {"k": "111:3", "w": [1, 2], "r": "ik", "l": "ذ", "s": "t"}, {"k": "101:6", "w": [1, 2], "r": "ik", "l": "ث", "s": "n"}, {"k": "88:12", "w": [1, 2], "r": "ik", "l": "ج", "s": "t"}, {"k": "96:15", "w": [3], "r": "ik", "l": "ت", "s": "n"}]};
 const IZ=['ء','هـ','ع','ح','غ','خ'],NOT=['ب','ت','ث','ج','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ف','ق','ك','ل','م','ن','و','ي'];
 const N=15,$=i=>document.getElementById(i);
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -221,14 +223,14 @@ function start(){const nm=$('name').value.trim().replace(/\s+/g,' ').slice(0,20)
 function draw(){const q=G.qs[G.i];G.miss=0;G.done=false;G.qt=Date.now();
  $('qn').textContent=ar(G.i+1);$('pts').textContent=ar(G.pts);$('bar').style.width=(G.i/N*100)+'%';
  $('fb').className='fb';$('next').hidden=true;
- if(q.t==='letter'){$('stem').innerHTML=`<div class="q">${verse(q.e,'hl')}</div>`;$('ask').textContent='ما الحرف الذي جاء بعد النون الساكنة أو التنوين في الكلمة المظلّلة؟';
+ if(q.t==='letter'){$('stem').innerHTML=`<div class="q">${verse(q.e,'hl')}</div>`;$('ask').textContent=q.e.s==='t'?'في الكلمات المظلّلة تنوين: ما الحرف الذي جاء بعد التنوين؟':'في الكلمات المظلّلة نون ساكنة: ما الحرف الذي جاء بعدها؟';
   const others=shuf([...new Set(D.E.map(e=>e.l))].filter(l=>l!==q.e.l)).slice(0,3);
   $('opts').innerHTML=shuf([q.e.l,...others]).map(l=>`<button class="L" data-a="${l}">${l}</button>`).join('');q.ans=q.e.l}
- else if(q.t==='yn'){$('stem').innerHTML=`<div class="q">${verse(q.e,'hl')}</div>`;$('ask').textContent='هل نُظهر النون في الكلمة المظلّلة؟';
+ else if(q.t==='yn'){$('stem').innerHTML=`<div class="q">${verse(q.e,'hl')}</div>`;$('ask').textContent=q.e.s==='t'?'هل نُظهر التنوين في الكلمة المظلّلة؟':'هل نُظهر النون الساكنة في الكلمة المظلّلة؟';
   $('opts').innerHTML='<button class="y" data-a="y">نعم، إظهار</button><button class="n" data-a="n">لا، ليس إظهارًا</button>';q.ans=q.e.r==='iz'?'y':'n'}
  else{$('stem').innerHTML=`<div class="tile">${q.l}</div>`;$('ask').textContent='لو جاء هذا الحرف بعد النون الساكنة أو التنوين، هل هو حرف إظهار؟';
   $('opts').innerHTML='<button class="y" data-a="y">نعم، حرف إظهار</button><button class="n" data-a="n">لا، ليس حرف إظهار</button>';q.ans=IZ.includes(q.l)?'y':'n'}}
-function why(q){const l=q.t==='sort'?q.l:q.e.l;return IZ.includes(l)?`«${l}» من حروف الحلق، فالحكم إظهار.`:`«${l}» ليس من حروف الحلق، فلا إظهار هنا.`}
+function why(q){const l=q.t==='sort'?q.l:q.e.l;return IZ.includes(l)?`«${l}» من حروف الحلق، فالحكم إظهار${q.t==='sort'?'':(q.e.s==='t'?' للتنوين':' للنون الساكنة')}.`:`«${l}» ليس من حروف الحلق، فلا إظهار هنا.`}
 $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||G.done)return;const q=G.qs[G.i];
  if(b.dataset.a===q.ans){G.done=true;b.classList.add('right');
   if(!G.miss){const s=(Date.now()-G.qt)/1000,bonus=Math.max(0,Math.round(5-s/2));G.combo++;const cbo=G.combo>=3?5:0;const gain=10+bonus+cbo;G.pts+=gain;G.ok++;
@@ -239,7 +241,7 @@ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||G.done)return;co
   G.i++;push(G.i>=N);G.i--;
   $('next').hidden=false;$('next').textContent=G.i===N-1?'شاهد نتيجتك':'التالي';$('next').focus()}
  else{G.miss++;G.combo=0;$('cb').hidden=true;b.classList.add('wrong');b.disabled=true;$('fb').className='fb no';
-  $('fb').textContent=q.t==='letter'?'انظر إلى الحرف الذي يأتي بعد النون أو بعد علامة التنوين مباشرة.':'تذكّر حروف الحلق: ء هـ ع ح غ خ'}};
+  $('fb').textContent=q.t==='letter'?(q.e.s==='t'?'هنا تنوين: انظر إلى أول حرف في الكلمة التي بعد علامة التنوين.':'انظر إلى الحرف الذي يأتي بعد النون الساكنة مباشرة.'):'تذكّر حروف الحلق: ء هـ ع ح غ خ'}};
 $('next').onclick=()=>{G.i++;if(G.i<N)draw();else end()};
 function end(){clearInterval(window.__tk);const sec=Math.round((Date.now()-G.t0)/1000);$('bar').style.width='100%';G.end=true;
  const st=G.ok>=14?3:G.ok>=10?2:G.ok>=6?1:0;
@@ -253,10 +255,11 @@ $('again').onclick=()=>{G=null;show('vStart')};
 /* teacher board */
 function board(){const s=sorted();
  $('bWarn').hidden=!!db;$('bWarn').textContent='اللوحة غير متصلة بقاعدة البيانات. تأكد من الإنترنت ومن إعدادات Firebase.';
- $('blb').innerHTML=s.length?s.map((x,i)=>li(x,i,true)).join(''):'<li class="lbEmpty" style="background:none;color:#fff;font-size:22px">بانتظار أول متسابق...</li>'}
+ $('blb').innerHTML=s.length?s.map((x,i)=>li(x,i,true)).join(''):'<li class="lbEmpty" style="background:none;color:#fff;font-size:22px;display:block;grid-column:1/-1">بانتظار أول متسابق...</li>'}
 function openBoard(code){code=CODE_RE.test(code)?code:Array.from({length:4},()=>rnd(CH.split(''))).join('');
  ls.set('tj-board',code);$('bCode').textContent=code;
  const u=location.origin+location.pathname+'?c='+code;$('bLink').textContent=u;
+ $('bQR').innerHTML='';try{new QRCode($('bQR'),{text:u,width:220,height:220,colorDark:'#06222e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}
  history.replaceState(null,'','?board='+code);
  $('game').hidden=true;$('boardView').hidden=false;$('hud').hidden=true;document.querySelector('footer').hidden=true;listen(code,board)}
 $('blb').onclick=e=>{const b=e.target.closest('[data-del]');if(!b||!db)return;if(b.dataset.armed){db.ref('rounds/'+round+'/players/'+b.dataset.del).remove().catch(()=>{})}else{b.dataset.armed=1;b.textContent='تأكيد؟'}};
