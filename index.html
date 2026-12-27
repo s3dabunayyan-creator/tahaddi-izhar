@@ -194,17 +194,20 @@ function listen(code,render){if(off){off();off=null}round=code;players=[];render
  ref.on('value',cb,()=>{players=[];render()});off=()=>ref.off('value',cb)}
 const sorted=()=>players.slice().sort((a,b)=>(b.p||0)-(a.p||0)||(b.ok||0)-(a.ok||0)||(a.t||0)-(b.t||0));
 function li(x,i,admin){const pc=Math.round((x.q||0)/N*100);
- return `<li class="${x.id===pid?'me':''} ${x.d?'fin':''}"><span class="r">${ar(i+1)}</span><span class="n">${esc(x.n)}</span><span class="p">${ar(x.p|0)}</span>${admin?`<button data-del="${esc(x.id)}" aria-label="احذف ${esc(x.n)}">حذف</button>`:''}<span class="bar" style="width:${pc}%"></span></li>`}
+ return `<li class="${G&&x.id===G.id?'me':''} ${x.d?'fin':''}"><span class="r">${ar(i+1)}</span><span class="n">${esc(x.n)}</span><span class="p">${ar(x.p|0)}</span>${admin?`<button data-del="${esc(x.id)}" aria-label="احذف ${esc(x.n)}">حذف</button>`:''}<span class="bar" style="width:${pc}%"></span></li>`}
 function side(){const s=sorted();
  if(!db){$('sideSub').textContent='اللوحة غير متصلة الآن، لكن يمكنك اللعب.';$('lb').innerHTML='';return}
  if(!CODE_RE.test(round)){$('sideSub').textContent='اكتب رمز المسابقة لترى المتسابقين.';$('lb').innerHTML='';return}
- const me=s.findIndex(x=>x.id===pid);
+ const me=s.findIndex(x=>G&&x.id===G.id);
  $('sideSub').textContent=`المسابقة ${round} · ${ar(s.length)} متسابق`+(me>=0?` · ترتيبك ${ar(me+1)}`:'');
  $('lb').innerHTML=s.length?s.map((x,i)=>li(x,i)).join(''):'<li class="lbEmpty">لا أحد بعد. كن الأول!</li>';
  if(G&&G.end)$('eRank').textContent=me>=0?`ترتيبك الآن: ${ar(me+1)} من ${ar(s.length)}`:''}
 let G=null,lastPush=0;
-function push(done){if(!db||!G)return;
- db.ref('rounds/'+G.code+'/players/'+pid).set({n:G.name,p:G.pts,q:G.i+(done?0:0),ok:G.ok,d:!!done,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
+function rid(nm){let h1=0x811c9dc5,h2=0x1b873593;const s=pid+'|'+nm.replace(/\s+/g,'').toLowerCase();for(const c of s){const k=c.codePointAt(0);h1=Math.imul(h1^k,16777619)>>>0;h2=Math.imul(h2^k,2246822519)>>>0}return (h1.toString(36)+h2.toString(36)+'000000000000').slice(0,12)}
+function push(done){if(!db||!G||!G.id)return;
+ if(G.best!=null&&(!done||G.pts<=G.best))return;
+ if(done)G.best=G.pts;
+ db.ref('rounds/'+G.code+'/players/'+G.id).set({n:G.name,p:G.pts,q:G.i+(done?0:0),ok:G.ok,d:!!done,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
 
 /* questions */
 function build(){const qs=[];
@@ -217,7 +220,8 @@ function start(){const nm=$('name').value.trim().replace(/\s+/g,' ').slice(0,20)
  if(nm.length<2){$('nameFb').className='fb no';$('nameFb').textContent='اكتب اسمك الأول.';$('name').focus();return}
  if(db&&!CODE_RE.test(code)){$('nameFb').className='fb no';$('nameFb').textContent='اكتب رمز المسابقة الذي على السبورة، أربعة أحرف.';$('code').focus();return}
  ls.set('tj-name',nm);G={name:nm,code,qs:build(),i:0,pts:0,ok:0,combo:0,t0:Date.now(),miss:0,done:false,end:false};
- if(round!==code)listen(code,side);push(false);
+ if(round!==code)listen(code,side);
+ if(db){const g=G,P=db.ref('rounds/'+code+'/players/');P.child(pid).get().then(o=>{const L=o.val();g.id=L&&L.n===nm?pid:rid(nm);return g.id===pid?o:P.child(g.id).get()}).then(s=>{const v=s.val();if(v&&v.d)g.best=v.p|0;if(G===g)push(false)}).catch(()=>{g.id=g.id||rid(nm);if(G===g)push(false)})}
  clearInterval(window.__tk);window.__tk=setInterval(()=>{$('tm').textContent=ar(Math.floor((Date.now()-G.t0)/1000))},500);
  show('vPlay');draw()}
 function draw(){const q=G.qs[G.i];G.miss=0;G.done=false;G.qt=Date.now();
