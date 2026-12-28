@@ -86,6 +86,7 @@ ol.lb li button{min-height:32px;padding:0 10px;background:#ffffff26;color:#fff;f
 .board ol.lb{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .board ol.lb li{font-size:22px;padding:10px 14px;background:var(--deep);color:#fff}
 .qrw{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-around}#bQR{background:#fff;padding:12px;border-radius:18px;line-height:0}#bQR img,#bQR canvas{display:block;width:220px;height:220px}
+.lrow{display:flex;gap:8px;align-items:stretch}.lrow .link{flex:1;display:flex;align-items:center}.cpy{display:flex;align-items:center;gap:6px;background:#ffd23f;color:#06222e;font-weight:800;font-size:17px;border-radius:12px;padding:6px 14px;min-height:48px;white-space:nowrap;cursor:pointer}.cpy.ok{background:#3ccf7a;color:#fff}
 .link{direction:ltr;word-break:break-all;font-size:16px;background:#ffffff1a;border-radius:10px;padding:6px 10px}
 .warn{background:#ffe1d9;color:#8a2510;border-radius:14px;padding:10px 14px;font-weight:700;margin:10px 0}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}aside.mini ol.lb li:nth-child(n+4):not(.me){display:none}}
@@ -151,7 +152,7 @@ ol.lb li button{min-height:32px;padding:0 10px;background:#ffffff26;color:#fff;f
 <div class="board" id="boardView" hidden>
   <div class="top">
     <div class="qrw"><div><p style="margin:0">رمز المسابقة</p><div class="big" id="bCode"></div></div><div id="bQR" aria-label="رمز QR لرابط الطلاب"></div></div>
-    <div><p style="margin:0 0 6px">يمسح الطلاب رمز QR أو يفتحون هذا الرابط، ثم يكتبون اسمهم الأول:</p><div class="link" id="bLink"></div>
+    <div><p style="margin:0 0 6px">يمسح الطلاب رمز QR أو يفتحون هذا الرابط، ثم يكتبون اسمهم الأول:</p><div class="lrow"><div class="link" id="bLink"></div><button class="cpy" id="bCopy" aria-label="انسخ رابط الطلاب" title="انسخ الرابط"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="bCopyT">نسخ</span></button></div>
       <div class="row"><button class="pri" id="newRound">مسابقة جديدة</button><button class="sec" id="toGame">العب أنت أيضًا</button></div></div>
   </div>
   <div class="warn" id="bWarn" hidden></div>
@@ -268,6 +269,9 @@ function openBoard(code){code=CODE_RE.test(code)?code:Array.from({length:4},()=>
  $('game').hidden=true;$('boardView').hidden=false;$('hud').hidden=true;document.querySelector('footer').hidden=true;listen(code,board)}
 $('blb').onclick=e=>{const b=e.target.closest('[data-del]');if(!b||!db)return;if(b.dataset.armed){db.ref('rounds/'+round+'/players/'+b.dataset.del).remove().catch(()=>{})}else{b.dataset.armed=1;b.textContent='تأكيد؟'}};
 $('newRound').onclick=()=>openBoard('');
+$('bCopy').onclick=async()=>{const u=$('bLink').textContent;let ok=false;
+ try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const r=document.createRange();r.selectNodeContents($('bLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy');s.removeAllRanges()}catch(e2){}}
+ $('bCopyT').textContent=ok?'تم النسخ ✓':'انسخه يدويًا';$('bCopy').classList.toggle('ok',ok);clearTimeout(window.__cp);window.__cp=setTimeout(()=>{$('bCopyT').textContent='نسخ';$('bCopy').classList.remove('ok')},2000)};
 $('toBoard').onclick=()=>openBoard(ls.get('tj-board',''));
 $('toGame').onclick=()=>{location.href=location.pathname+'?c='+round};
 
